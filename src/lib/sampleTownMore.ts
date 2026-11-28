@@ -996,10 +996,313 @@ function fleaBanner(): RgbaImage {
   return img;
 }
 
+
+// ---------------- DSK-11: stays, schools, transit stops, a fishing boat, the open sea ----------------
+const SAGE = shadeRamp("#a8c8b0");
+const BUTTER = shadeRamp("#ecd890");
+const BRICKRED = shadeRamp("#a8442e");
+const TERRACOTTA = shadeRamp("#c87048");
+const SEA = ramp("#0e2a48", "#16406a", "#1e5a8c", "#2e78aa", "#58a0c8", "#9ad0e6");
+const ISLE = ramp("#2a4a52", "#36605e", "#487a6a", "#5e9476");
+
+/** Laundry line: shirts and a sarong on a sagging cord between x0..x1. */
+function laundry(img: RgbaImage, x0: number, x1: number, y: number, seed: number): void {
+  for (let x = x0; x <= x1; x++) setPx(img, x, y + Math.round(Math.sin(((x - x0) / (x1 - x0)) * Math.PI) * 2), STEEL[1]!);
+  const pals = [BLUE, PINK, YELLOW, GREEN, RED];
+  for (let i = 0, x = x0 + 3; x < x1 - 8; i++, x += 10) shirt(img, x, y + 1 + Math.round(Math.sin(((x - x0) / (x1 - x0)) * Math.PI) * 2), pals[(i + seed) % pals.length]!);
+}
+/** Room number plate. */
+function numberPlate(img: RgbaImage, x: number, y: number, n: number): void {
+  bevel(img, x, y, 7, 5, STEEL, 4);
+  const d: Record<number, string[]> = { 1: ["010", "110", "010"], 2: ["110", "010", "011"], 3: ["111", "011", "111"], 4: ["101", "111", "001"] };
+  (d[n] ?? d[1]!).forEach((row, yy) => [...row].forEach((c, xx) => c === "1" && setPx(img, x + 2 + xx, y + 1 + yy, NAVY[1]!)));
+}
+
+/** บ้านเช่า (160 × 112): two-storey row of four rental rooms, open upper walkway with rail and stair, numbered doors, laundry, tin roof, "ห้องว่าง" board. */
+function rentalRow(): RgbaImage {
+  const w = 160, h = 112;
+  const img = createImage(w, h);
+  tinRoof(img, 2, 10, w - 4, 7, 5, ZINC);
+  shadeArea(img, 4, 17, w - 8, 3, 0.34);
+  renderWall(img, 4, 17, w - 20, h - 20, SAGE, 51, [54]);
+  // upper walkway slab + rail
+  rect(img, 2, 54, w - 4, 4, CONCRETE[3]!); hline(img, 2, w - 3, 54, CONCRETE[5]!); hline(img, 2, w - 3, 57, CONCRETE[1]!);
+  shadeArea(img, 4, 58, w - 8, 4, 0.3);
+  for (let i = 0; i < 4; i++) {
+    const rx = 8 + i * 34;
+    // upper room: door + window, ground room: door + window
+    panelDoor(img, rx + 2, 26, 11, 28, i % 2 ? shadeRamp("#4a6aa0") : TEAK, CONCRETE);
+    framedWindow(img, rx + 17, 28, 12, 12, CONCRETE, { panes: 2, curtain: [rgb("#e8b0b8"), rgb("#c8d8f0"), rgb("#f0e0a8"), rgb("#b8e0c8")][i] });
+    numberPlate(img, rx + 4, 20, i + 1);
+    panelDoor(img, rx + 2, 70, 11, h - 74, i % 2 ? TEAK : shadeRamp("#4a6aa0"), CONCRETE);
+    framedWindow(img, rx + 17, 72, 12, 12, CONCRETE, { panes: 2, curtain: [rgb("#c8d8f0"), rgb("#f0e0a8"), rgb("#e8b0b8"), rgb("#d8c8f0")][i] });
+    numberPlate(img, rx + 4, 63, i + 1);
+    if (i < 3) vline(img, rx + 33, 18, h - 4, SAGE[1]!);
+    acUnit(img, rx + 15, 42);
+  }
+  rail(img, 2, w - 18, 44, 9, STEEL, 3);
+  laundry(img, 10, 70, 38, 1);
+  // stair at the right end
+  for (let k = 0; k < 12; k++) { const sx = w - 18 + Math.floor(k * 1.2), sy = h - 6 - k * 4; rect(img, sx, sy, 14 - Math.floor(k * 1.2), 3, CONCRETE[k % 2 ? 3 : 4]!); hline(img, sx, sx + 13 - Math.floor(k * 1.2), sy, CONCRETE[5]!); }
+  for (let y = 54; y < h - 4; y += 4) setPx(img, w - 4, y, STEEL[2]!);
+  vline(img, w - 4, 50, h - 4, STEEL[3]!);
+  signBoard(img, "rental", 52, 2, NAVY, WHITE, { padX: 4, padY: 2 });
+  signBoard(img, "vacancy", 124, 45, RED, WHITE, { padX: 3, padY: 1 });
+  wallLamp(img, 40, 64); wallLamp(img, 108, 64);
+  pottedPlant(img, 30, h - 4, "leafy", TERRA, 4); pottedPlant(img, 98, h - 4, "snake", BLUE_POT, 2);
+  jar(img, 64, h - 4);
+  plinth(img, 0, w - 1, 3);
+  selOutline(img, 0.42);
+  return img;
+}
+
+/** โรงแรม (160 × 176): five-storey town hotel, butter render, terracotta balconies with plants, lit sign, glass lobby + canopy. */
+function hotel(): RgbaImage {
+  const w = 160, h = 176;
+  const img = createImage(w, h);
+  renderWall(img, 6, 16, w - 12, h - 19, BUTTER, 61, [40, 72, 104]);
+  parapet(img, 4, w - 5, 12, 6, TERRACOTTA, 9);
+  waterTank(img, 132, 12, 6);
+  signBoard(img, "hotel", w / 2, 20, NAVY, YELLOW[4]!, { padX: 8, padY: 3, lit: true, trim: YELLOW[3]! });
+  for (let f = 0; f < 4; f++) {
+    const fy = 40 + f * 28;
+    for (const [k, x] of [[0, 14], [1, 62], [2, 110]] as const) {
+      framedWindow(img, x + 4, fy, 28, 16, TERRACOTTA, { panes: 3, curtain: [rgb("#f2e6d0"), rgb("#e0c8a8"), rgb("#d8e0f0")][(k + f) % 3], seed: f * 7 + k });
+      rail(img, x, x + 36, fy + 14, 6, TERRACOTTA, 3);
+      if ((k + f) % 2 === 0) pottedPlant(img, x + 4, fy + 14, "leafy", TERRA, f + k);
+    }
+    ledge(img, 4, w - 5, fy + 22, BUTTER, 2);
+  }
+  // lobby
+  renderWall(img, 6, 150, w - 12, h - 153, TERRACOTTA, 17);
+  glassPane(img, 52, 148, 56, h - 152, (x, y) => (x % 14 === 0 ? STEEL[3]! : y > 18 ? mix(TEAK[3]!, WARM[2]!, 0.3) : mix(rgb("#f2e4c4"), WARM[2]!, 0.35)), 0.25, "window-lit");
+  rect(img, 40, 140, 80, 5, NAVY[3]!); hline(img, 40, 119, 140, NAVY[5]!); hline(img, 40, 119, 144, NAVY[1]!);
+  shadeArea(img, 42, 145, 76, 4, 0.32);
+  for (const px of [42, 116]) post(img, px, 145, h - 5, STEEL);
+  for (const x of [14, 116]) framedWindow(img, x + 4, 152, 22, h - 158, TERRACOTTA, { panes: 2, seed: x });
+  wallLamp(img, 36, 150); wallLamp(img, 122, 150);
+  pottedPlant(img, 48, h - 4, "palm", CONCRETE, 5); pottedPlant(img, 112, h - 4, "palm", CONCRETE, 6);
+  plinth(img, 0, w - 1, 4);
+  selOutline(img, 0.42);
+  return img;
+}
+
+/** โรงเรียน (256 × 112): long two-storey school, cream walls with brown trim, open arched corridor below, window row above, red tiled roof, flag and a plain clock. */
+function school(): RgbaImage {
+  const w = 256, h = 112;
+  const img = createImage(w, h);
+  tileRoof(img, 2, w - 3, 30, 18, ROOF_TILE, 22, 21, TEAK);
+  renderWall(img, 6, 30, w - 12, h - 33, BUTTER, 71, [62]);
+  // clock gable
+  for (let y = 14; y < 31; y++) for (let x = 112; x < 144; x++) if (Math.abs(x - 127.5) < (y - 12) * 1.2) setPx(img, x, y, pick(BUTTER, 0.66 - (y - 14) * 0.01, x, y, 0.3));
+  ball(img, 128, 24, 5, CLOTH.concat([rgb("#ffffff")]));
+  setPx(img, 128, 21, INK); setPx(img, 128, 22, INK); setPx(img, 128, 23, INK); setPx(img, 129, 24, INK); setPx(img, 130, 24, INK);
+  for (let x = 14; x < w - 18; x += 22) if (x < 112 || x > 140) framedWindow(img, x, 38, 14, 16, TEAK, { panes: 2, curtain: x % 44 === 14 ? rgb("#e8f0f8") : undefined, seed: x });
+  signBoard(img, "school", 128, 36, TEAK, YELLOW[4]!, { padX: 5, padY: 2 });
+  ledge(img, 4, w - 5, 60, TEAK, 2);
+  // arched corridor
+  for (let i = 0; i < 10; i++) {
+    const ax = 10 + i * 24;
+    for (let y = 66; y < h - 4; y++) for (let x = ax + 3; x < ax + 21; x++) {
+      const top = 70 - Math.sqrt(Math.max(0, 81 - (x - ax - 12) ** 2)) * 0.5;
+      if (y < top) continue;
+      setPx(img, x, y, mix(rgb("#4a3a34"), rgb("#7a6250"), (y - 66) / 40 + (x - ax) / 80));
+    }
+    post(img, ax, 64, h - 5, BUTTER, 4);
+    if (i % 3 === 1) { rect(img, ax + 6, h - 20, 12, 3, TEAK[3]!); vline(img, ax + 7, h - 17, h - 5, TEAK[1]!); vline(img, ax + 16, h - 17, h - 5, TEAK[1]!); }
+    if (i % 4 === 2) noticeBoardSmall(img, ax + 6, 76);
+  }
+  post(img, w - 14, 64, h - 5, BUTTER, 4);
+  flagPole(img, 244, 2, h - 4);
+  pottedPlant(img, 6, h - 4, "flower", TERRA, 4); pottedPlant(img, 120, h - 4, "leafy", TERRA, 8);
+  plinth(img, 0, w - 1, 4);
+  selOutline(img, 0.42);
+  return img;
+}
+function noticeBoardSmall(img: RgbaImage, x: number, y: number): void {
+  bevel(img, x, y, 12, 9, TEAK, 2);
+  rect(img, x + 1, y + 1, 10, 7, GREEN[2]!);
+  for (const [px, py, c] of [[2, 2, WHITE], [6, 2, YELLOW[4]!], [3, 5, PINK[4]!], [7, 5, WHITE]] as const) rect(img, x + px, y + py, 3, 2, c);
+}
+
+/** มหาวิทยาลัย (256 × 160): faculty hall with a columned portico and plain pediment, two wings of tall windows, wide steps, lit name board. */
+function university(): RgbaImage {
+  const w = 256, h = 160;
+  const img = createImage(w, h);
+  const STONE_W = shadeRamp("#e4dccb");
+  // wings
+  tileRoof(img, 2, 98, 34, 14, BRICKRED, 12, 31, STONE_W);
+  tileRoof(img, 158, w - 3, 34, 14, BRICKRED, 12, 32, STONE_W);
+  renderWall(img, 6, 34, 92, h - 37, BRICKRED, 81, [70, 108]);
+  renderWall(img, 158, 34, 92, h - 37, BRICKRED, 82, [70, 108]);
+  for (const wx of [6, 158]) {
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) framedWindow(img, wx + 8 + c * 21, 42 + r * 38, 11, 24, STONE_W, { panes: 2, hood: STONE_W, curtain: r === 1 && c % 2 ? rgb("#e8e0cc") : undefined, seed: wx + r * 9 + c });
+    for (const ly of [72, 110]) ledge(img, wx - 2, wx + 93, ly, STONE_W, 2);
+  }
+  // centre block + pediment
+  renderWall(img, 98, 30, 60, h - 33, STONE_W, 83, [60]);
+  for (let y = 8; y < 32; y++) for (let x = 94; x < 162; x++) if (Math.abs(x - 127.5) < (y - 6) * 1.42) setPx(img, x, y, pick(STONE_W, 0.72 - (y - 8) * 0.012 - (x > 128 ? 0.08 : 0), x, y, 0.3));
+  for (let x = 94; x < 162; x++) { setPx(img, x, 31, STONE_W[1]!); setPx(img, x, 32, STONE_W[4]!); }
+  for (let k = 0; k < 24; k++) { setPx(img, 128 - Math.round(k * 1.42), 6 + k, STONE_W[5]!); setPx(img, 128 + Math.round(k * 1.42), 6 + k, STONE_W[2]!); }
+  ball(img, 128, 22, 5, YELLOW); // plain gold medallion (no emblem)
+  signBoard(img, "university", 128, 38, NAVY, YELLOW[4]!, { padX: 5, padY: 2, lit: true, trim: YELLOW[2]! });
+  // columns
+  shadeArea(img, 100, 56, 56, h - 70, 0.42);
+  glassPane(img, 116, 92, 24, h - 108, (x, y) => (x === 12 ? STEEL[2]! : mix(rgb("#3a2e30"), WARM[2]!, y < 20 ? 0.45 : 0.2)), 0.3, "window-lit");
+  for (const cx of [102, 114, 138, 150]) {
+    for (let y = 56; y < h - 14; y++) for (let x = cx; x < cx + 6; x++) setPx(img, x, y, pick(STONE_W, 0.86 - (x - cx) * 0.12 - (y - 56) * 0.002, x, y, 0.2));
+    rect(img, cx - 1, 54, 8, 3, STONE_W[4]!); rect(img, cx - 1, h - 15, 8, 2, STONE_W[2]!);
+  }
+  ledge(img, 96, 159, 52, STONE_W, 2);
+  // steps
+  for (let k = 0; k < 4; k++) { const y = h - 13 + k * 3; rect(img, 92 - k * 4, y, 72 + k * 8, 3, STONE_W[k % 2 ? 3 : 4]!); hline(img, 92 - k * 4, 163 + k * 4, y, STONE_W[5]!); }
+  wallLamp(img, 92, 98); wallLamp(img, 161, 98);
+  pottedPlant(img, 84, h - 4, "palm", CONCRETE, 4); pottedPlant(img, 172, h - 4, "palm", CONCRETE, 5);
+  pottedPlant(img, 20, h - 4, "flower", TERRA, 6); pottedPlant(img, 236, h - 4, "leafy", TERRA, 7);
+  plinth(img, 0, w - 1, 3);
+  selOutline(img, 0.42);
+  return img;
+}
+
+/** ศาลาป้ายรถเมล์ (80 × 72): blue roofed bus shelter with a bench, route plate and a "ป้ายรถเมล์" sign on its pole. */
+function busStopThai(): RgbaImage {
+  const w = 80, h = 72;
+  const img = createImage(w, h);
+  // roof
+  for (let y = 14; y < 22; y++) for (let x = 6; x < 70; x++) setPx(img, x, y, pick(BLUE, y < 16 ? 0.92 : 0.62 - (y - 16) * 0.05 - (x - 6) / 400, x, y, 0.25));
+  hline(img, 4, 71, 22, BLUE[0]!);
+  shadeArea(img, 10, 23, 56, 5, 0.28, true);
+  for (const px of [10, 62]) post(img, px, 22, h - 3, STEEL);
+  // back panel + timetable
+  for (let y = 26; y < 44; y++) for (let x = 14; x < 60; x++) setPx(img, x, y, pick(GLASS, 0.6 - (y - 26) / 60 + (x % 9 === 0 ? 0.2 : 0), x, y, 0.3));
+  bevel(img, 38, 28, 18, 14, WALL_WHITE, 4);
+  for (let r = 0; r < 4; r++) hline(img, 40, 53, 30 + r * 3, r === 0 ? NAVY[3]! : STEEL[2]!);
+  // bench
+  rect(img, 16, h - 20, 42, 4, TEAK[3]!); hline(img, 16, 57, h - 20, TEAK[5]!); hline(img, 16, 57, h - 17, TEAK[1]!);
+  for (const lx of [18, 54]) vline(img, lx, h - 16, h - 3, STEEL[1]!);
+  // sign pole
+  post(img, 72, 4, h - 3, STEEL, 2);
+  signBoard(img, "busstop", 40, 1, BLUE, WHITE, { padX: 3, padY: 2 });
+  shadeArea(img, 8, h - 3, 64, 2, 0.3);
+  selOutline(img, 0.42);
+  return img;
+}
+
+/** จุดจอดรถสองแถว (64 × 80): red pole sign "รถสองแถว" with a songthaew pictogram and a small wooden bench. */
+function songthaewStop(): RgbaImage {
+  const w = 64, h = 80;
+  const img = createImage(w, h);
+  post(img, 6, 14, h - 3, STEEL, 2);
+  const s = signBoard(img, "songthaewStop", 32, 2, RED, WHITE, { padX: 3, padY: 2 });
+  // pictogram plate
+  const py = 4 + s.h;
+  bevel(img, 2, py, 22, 13, WALL_WHITE, 4);
+  rect(img, 5, py + 3, 13, 6, RED[3]!); rect(img, 15, py + 2, 5, 7, RED[4]!);
+  for (let x = 6; x < 15; x += 3) rect(img, x, py + 4, 2, 2, GLASS[4]!);
+  setPx(img, 7, py + 10, INK); setPx(img, 8, py + 10, INK); setPx(img, 17, py + 10, INK); setPx(img, 18, py + 10, INK);
+  // bench
+  rect(img, 20, h - 18, 38, 4, TEAK[3]!); hline(img, 20, 57, h - 18, TEAK[5]!); hline(img, 20, 57, h - 15, TEAK[1]!);
+  for (const lx of [22, 55]) vline(img, lx, h - 14, h - 3, TEAK[1]!);
+  shadeArea(img, 4, h - 3, 56, 2, 0.3);
+  selOutline(img, 0.42);
+  return img;
+}
+
+/** เรือประมง (224 × 80, bow RIGHT): wooden fishing boat with banded hull, open working deck (deck at y = 46), wheelhouse aft, mast, net pile and floats. */
+function fishingBoat(): RgbaImage {
+  const w = 224, h = 80;
+  const img = createImage(w, h);
+  const HULL_B = shadeRamp("#2c5a9a"), HULL_R = shadeRamp("#c4302c"), HULL_W = WALL_WHITE, DECK = TEAK;
+  const deckY = 46;
+  // hull: sheer rises to the bow (right), keel curves up at both ends
+  const top = (x: number) => deckY - 2 - Math.round(Math.max(0, x - 150) ** 1.6 / 60);
+  const bot = (x: number) => h - 6 - Math.round(Math.max(0, 40 - x) ** 2 / 120) - Math.round(Math.max(0, x - 170) ** 2 / 90);
+  for (let x = 6; x < w - 4; x++) {
+    const t0 = top(x), b0 = bot(x);
+    if (b0 <= t0) continue;
+    for (let y = t0; y <= b0; y++) {
+      const v = (y - t0) / Math.max(1, b0 - t0);
+      const pal = v < 0.18 ? HULL_W : v < 0.3 ? HULL_R : v < 0.86 ? HULL_B : HULL_R;
+      let t = 0.72 - v * 0.3 - (x / w) * 0.06;
+      if (y === t0) t = 0.95;
+      setPx(img, x, y, pick(pal, t, x, y, 0.3));
+    }
+    if (x % 18 === 0) for (let y = t0 + 3; y < b0 - 2; y++) setPx(img, x, y, mix(getPx(img, x, y), SHADOW, 0.18));
+  }
+  // painted eye at the bow
+  ball(img, 196, deckY + 4, 3, WALL_WHITE); setPx(img, 196, deckY + 4, INK); setPx(img, 197, deckY + 4, INK);
+  // deck + gunwale rail
+  for (let x = 8; x < 190; x++) { setPx(img, x, deckY - 1, DECK[5]!); setPx(img, x, deckY, DECK[3]!); }
+  for (let x = 12; x < 186; x += 10) vline(img, x, deckY - 6, deckY - 1, DECK[2]!);
+  for (let x = 10; x < 188; x++) setPx(img, x, deckY - 7, DECK[4]!);
+  // wheelhouse aft (left)
+  renderWall(img, 18, 14, 40, deckY - 15, WALL_WHITE, 91);
+  for (let y = 8; y < 14; y++) for (let x = 14; x < 62; x++) setPx(img, x, y, pick(HULL_B, y === 8 ? 0.95 : 0.6 - (y - 8) * 0.05, x, y, 0.3));
+  glassPane(img, 24, 18, 12, 9, undefined, 0.35, "window-lit");
+  glassPane(img, 40, 18, 12, 9, undefined, 0.35, "window-lit");
+  panelDoor(img, 42, 30, 9, deckY - 31, TEAK, WALL_WHITE);
+  wallLamp(img, 56, 22);
+  // mast, boom, plain pennant
+  vline(img, 120, 0, deckY - 2, TEAK[4]!); vline(img, 121, 0, deckY - 2, TEAK[2]!);
+  for (let x = 122; x < 170; x++) setPx(img, x, 10 + Math.round((x - 122) / 1.8), STEEL[2]!);
+  for (let k = 0; k < 7; k++) hline(img, 122, 122 + 9 - k, 2 + k, k < 3 ? YELLOW[4]! : RED[3]!);
+  markNight(img, "light", () => { rect(img, 119, 0, 4, 2, WARM[4]!); });
+  // net pile + floats + basket
+  for (let y = deckY - 12; y < deckY; y++) for (let x = 140; x < 176; x++) {
+    const d = ((x - 158) / 18) ** 2 + ((y - deckY) / 12) ** 2;
+    if (d > 1) continue;
+    setPx(img, x, y, (x + y) % 3 === 0 ? GREEN[1]! : pick(GREEN, 0.6 - (y - deckY + 12) * 0.02, x, y, 0.3));
+  }
+  for (const fx of [146, 156, 166]) ball(img, fx, deckY - 9 - (fx % 4), 2, ORANGE);
+  rect(img, 80, deckY - 10, 14, 10, STRAW_B[3]!); for (let y = deckY - 10; y < deckY; y += 2) hline(img, 80, 93, y, STRAW_B[1]!);
+  selOutline(img, 0.42);
+  return img;
+}
+const STRAW_B = shadeRamp("#c8a060");
+
+/** Open sea (480 × 270 far layer): low islands on the horizon, deep water with long swells and glints. */
+function seaHorizon(): RgbaImage {
+  const img = createImage(480, 270);
+  const horizon = 148;
+  // islands
+  for (const [cx, rw, rh] of [[70, 60, 16], [148, 24, 8], [320, 90, 22], [430, 36, 10]] as const) {
+    for (let x = cx - rw; x <= cx + rw; x++) {
+      const u = (x - cx) / rw;
+      const top = Math.round(horizon - rh * Math.sqrt(Math.max(0, 1 - u * u)) * (0.85 + hash(x >> 3, 1, cx) * 0.25));
+      for (let y = top; y < horizon; y++) setPx(img, ((x % 480) + 480) % 480, y, pick(ISLE, 0.65 - (y - top) / 40 - u * 0.1, x, y, 0.4));
+    }
+  }
+  for (let y = horizon; y < 270; y++) for (let x = 0; x < 480; x++) {
+    const v = (y - horizon) / (270 - horizon);
+    const k = Math.max(1, Math.round(480 / (2 * Math.PI * (14 + v * 50))));
+    const swell = Math.sin((2 * Math.PI * k * x) / 480 + y * 0.9 + Math.sin((2 * Math.PI * 5 * x) / 480) * 2);
+    let t = 0.78 - v * 0.55 + (swell > 0.82 ? 0.22 : swell < -0.9 ? -0.12 : 0);
+    if (y === horizon) t = 0.95;
+    setPx(img, x, y, pick(SEA, t, x, y, 0.4));
+    if (hash(x, y, 13) > 0.9988 - v * 0.0012) setPx(img, x, y, rgb("#e8f6fc"));
+  }
+  return img;
+}
+/** Front swell band (480 × 32) drawn over the boat's hull bottom so it sits in the water. */
+function seaSwellFront(): RgbaImage {
+  const img = createImage(480, 32);
+  for (let x = 0; x < 480; x++) {
+    const top = Math.round(10 + Math.sin((x / 480) * Math.PI * 10) * 3 + Math.sin((2 * Math.PI * 69 * x) / 480) * 1.2);
+    for (let y = top; y < 32; y++) {
+      const v = (y - top) / (32 - top);
+      let t = 0.62 - v * 0.35;
+      if (y === top) t = 0.98; else if (y === top + 1) t = 0.85;
+      setPx(img, x, y, pick(SEA, t, x, y, 0.4), y < top + 3 ? 235 : 255);
+    }
+  }
+  return img;
+}
+
 export const TOWN_MORE_DRAW = {
   pickup, tuktuk, scooter, songthaew, bus, truck, taxi,
   thaiWoodHouse, modernHouse, kampungHouse, chineseShophouse,
   shophouseStationery, shophouseClothes,
   hospital, policeStation, postOffice, bank, districtOffice, companyOffice,
+  rentalRow, hotel, school, university, busStopThai, songthaewStop, fishingBoat, seaHorizon, seaSwellFront,
   fleaClothesA: fleaClothesStall(TARP, 0), fleaClothesB: fleaClothesStall(RED, 3), fleaJunk: fleaJunkStall, clothesRack, fleaBanner,
 };

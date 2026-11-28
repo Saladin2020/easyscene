@@ -32,6 +32,8 @@ export interface TownSceneSpec {
    * parked vehicles. Off by default so existing scenes regenerate byte-for-byte.
    */
   more?: boolean;
+  /** DSK-11 annex: hotel / rental rooms / school / university plus a songthaew stop and a bus stop, after the street (and after `more`). */
+  stays?: boolean;
 }
 
 /** mulberry32 */
@@ -55,6 +57,7 @@ const W: Record<string, number> = {
   prop_bld_shophouse_stationery: 112, prop_bld_shophouse_clothes: 112, prop_bld_hospital: 224, prop_bld_police: 160,
   prop_bld_post_office: 128, prop_bld_bank: 128, prop_bld_district_office: 192, prop_bld_company_office: 128,
   prop_bld_flea_clothes: 96, prop_bld_flea_clothes_red: 96, prop_bld_flea_junk: 96, prop_flea_banner: 160,
+  prop_bld_rental_row: 160, prop_bld_hotel: 160, prop_bld_school: 256, prop_bld_university: 256, prop_bus_stop_thai: 80, prop_songthaew_stop: 64,
 };
 
 type Annex = { items: StreetItem[]; props: Array<{ part: string; dx: number; flipX?: boolean }> };
@@ -78,11 +81,20 @@ const ANNEX: Partial<Record<TownKind, Annex>> = {
   },
 };
 
-/** Append the annex (when `spec.more`) after a street that ends at `end`. */
+/** DSK-11 stays annex per town kind: where to sleep and study, and where to catch a songthaew or bus. */
+const STAY_ANNEX: Partial<Record<TownKind, StreetItem[]>> = {
+  thai_town: [{ part: "prop_songthaew_stop", gapBefore: 32 }, { part: "prop_bld_hotel", gapBefore: 24 }, "prop_bld_rental_row", { part: "prop_bld_school", gapBefore: 32 }, { part: "prop_bus_stop_thai", gapBefore: 24 }],
+  chinese_town: [{ part: "prop_songthaew_stop", gapBefore: 32 }, { part: "prop_bld_hotel", gapBefore: 24 }, "prop_bld_rental_row", { part: "prop_bus_stop_thai", gapBefore: 24 }, { part: "prop_bld_university", gapBefore: 32 }],
+  malay_kampung: [{ part: "prop_songthaew_stop", gapBefore: 32 }, { part: "prop_bld_rental_row", gapBefore: 24 }, { part: "prop_bld_school", gapBefore: 32 }],
+  rural_village: [{ part: "prop_songthaew_stop", gapBefore: 48 }, { part: "prop_bld_school", gapBefore: 48 }, { part: "prop_bld_rental_row", gapBefore: 64 }, { part: "prop_bus_stop_thai", gapBefore: 32 }],
+};
+/** Append the annex (when `spec.more`) and the stays annex (when `spec.stays`) after a street that ends at `end`. */
 function withAnnex(spec: TownSceneSpec, items: StreetItem[], end: number): { items: StreetItem[]; props: ComposePropInput[]; w: number } {
   const a = spec.more ? ANNEX[spec.kind] : undefined;
-  if (!a) return { items, props: [], w: 0 };
-  return { items: [...items, ...a.items], props: a.props.map((p) => ({ part: p.part, x: end + p.dx, ...(p.flipX ? { flipX: true } : {}) })), w: widthOf(a.items) };
+  const st = spec.stays ? STAY_ANNEX[spec.kind] ?? [] : [];
+  if (!a && !st.length) return { items, props: [], w: 0 };
+  const more = a?.items ?? [];
+  return { items: [...items, ...more, ...st], props: (a?.props ?? []).map((p) => ({ part: p.part, x: end + p.dx, ...(p.flipX ? { flipX: true } : {}) })), w: widthOf([...more, ...st]) };
 }
 
 function shuffle<T>(a: T[], r: () => number): T[] {
@@ -251,7 +263,7 @@ export function isTownKind(k: unknown): k is TownKind {
 }
 
 /** Town specs from an Easy Tilemap map JSON (`overworld.towns[]`), one per distinct scene id. */
-export function townSpecsFromOverworld(map: { id?: string; overworld?: { towns?: Array<{ id: string; kind: string; scene: string; seed?: number; name?: { th: string; en: string; ms?: string }; more?: boolean }> } }): { specs: TownSceneSpec[]; warnings: string[] } {
+export function townSpecsFromOverworld(map: { id?: string; overworld?: { towns?: Array<{ id: string; kind: string; scene: string; seed?: number; name?: { th: string; en: string; ms?: string }; more?: boolean; stays?: boolean }> } }): { specs: TownSceneSpec[]; warnings: string[] } {
   const specs: TownSceneSpec[] = [];
   const warnings: string[] = [];
   const seen = new Set<string>();
@@ -259,7 +271,7 @@ export function townSpecsFromOverworld(map: { id?: string; overworld?: { towns?:
     if (!t?.scene || seen.has(t.scene)) continue;
     if (!isTownKind(t.kind)) { warnings.push(`Town ${t.id}: unknown kind ${JSON.stringify(t.kind)}`); continue; }
     seen.add(t.scene);
-    specs.push({ id: t.scene, kind: t.kind, seed: typeof t.seed === "number" ? t.seed : 1000 + i, ...(t.name ? { name: t.name } : {}), town: t.id, ...(map.id ? { map: map.id } : {}), ...(t.more ? { more: true } : {}) });
+    specs.push({ id: t.scene, kind: t.kind, seed: typeof t.seed === "number" ? t.seed : 1000 + i, ...(t.name ? { name: t.name } : {}), town: t.id, ...(map.id ? { map: map.id } : {}), ...(t.more ? { more: true } : {}), ...(t.stays ? { stays: true } : {}) });
   }
   if (!map.overworld) warnings.push("Map has no overworld block (generate one with `easytilemap generate overworld`)");
   return { specs, warnings };

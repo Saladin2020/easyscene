@@ -74,6 +74,8 @@ export interface PropPart extends PartMetaBase {
    * Closed twins omit this; look the open building up in `interiorOf()`.
    */
   interior?: string;
+  /** DSK-11 transit stop: vehicle kind and the waiting spot (prop-local x). Easy Activity stops point at these. */
+  stop?: { kind: "bus" | "songthaew" | "pier"; x: number };
 }
 
 export type Facing = "left" | "right";

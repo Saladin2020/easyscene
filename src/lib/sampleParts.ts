@@ -1141,6 +1141,9 @@ const building = (id: string, name: string, w: number, h: number, recolorBase: s
 const brickBuilding = (id: string, name: string, w: number, h: number, recolorBase: string, tags: string[], draw: () => RgbaImage) =>
   prop(id, name, w, h, "back", recolorBase, ["building", "brick-town", ...tags], draw, undefined, "building");
 
+/** DSK-11: a transit stop prop; `x` is where riders wait (prop-local px). */
+const withStop = (def: SampleDef, kind: "bus" | "songthaew" | "pier", x: number): SampleDef => ({ ...def, meta: { ...(def.meta as PropPart), stop: { kind, x } } });
+
 /** Mark a vehicle part's nose direction (as drawn). */
 const faced = (def: SampleDef, facing: Facing): SampleDef => ({ ...def, meta: { ...(def.meta as PropPart), facing } });
 
@@ -1233,6 +1236,16 @@ function townMoreDefs(): SampleDef[] {
     stall("prop_bld_flea_junk", "Flea market · second-hand goods stall", "#2e8c52", ["second-hand"], M.fleaJunk),
     prop("prop_clothes_rack", "Clothes rack (shirts)", 48, 48, "back", "#87919f", ["flea-market", "clothes", "market", "dsk6"], M.clothesRack, undefined, "decor"),
     prop("prop_flea_banner", "Entrance banner · ตลาดนัดมือสอง", 160, 64, "back", "#f6923a", ["flea-market", "market", "sign", "dsk6"], M.fleaBanner, undefined, "street"),
+    // DSK-11: stays, schools, transit stops, the fishing boat and the open sea
+    building("prop_bld_rental_row", "Rental rooms (บ้านเช่า / ห้องเช่า)", 160, 112, "#a8c8b0", ["house", "rental", "dsk11"], M.rentalRow),
+    building("prop_bld_hotel", "Hotel (โรงแรม)", 160, 176, "#ecd890", ["hotel", "stay", "dsk11"], M.hotel),
+    building("prop_bld_school", "School (โรงเรียน)", 256, 112, "#ecd890", ["civic", "school", "dsk11"], M.school),
+    building("prop_bld_university", "University hall (มหาวิทยาลัย)", 256, 160, "#a8442e", ["civic", "university", "dsk11"], M.university),
+    withStop(prop("prop_bus_stop_thai", "Bus stop shelter (ป้ายรถเมล์)", 80, 72, "back", "#4064b4", ["bus", "stop", "transit", "shelter", "thai-town", "dsk11"], M.busStopThai, undefined, "street"), "bus", 36),
+    withStop(prop("prop_songthaew_stop", "Songthaew stop (จุดจอดรถสองแถว)", 64, 80, "back", "#cc3a34", ["songthaew", "stop", "transit", "thai-town", "dsk11"], M.songthaewStop, undefined, "street"), "songthaew", 36),
+    faced(prop("prop_fishing_boat", "Fishing boat (เรือประมง), deck at y 46", 224, 80, "back", "#2c5a9a", ["boat", "fishing", "deck", "sea", "coast", "dsk11"], M.fishingBoat, { x: 8, y: 46, w: 182, h: 4 }, "water"), "right"),
+    bg("bg_far_sea_horizon", "Open sea + islands", "far", 0.12, "#2e78aa", ["sea", "ocean", "islands", "coast", "dsk11"], M.seaHorizon),
+    prop("prop_sea_swell", "Sea swell band (front)", 480, 32, "front", "#2e78aa", ["sea", "water", "waves", "dsk11"], M.seaSwellFront, undefined, "water"),
   ];
 }
 

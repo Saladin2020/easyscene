@@ -194,6 +194,45 @@
       "counter": "prop_int_office_counter",
       "kind": "civic",
       "sign": "สำนักงาน"
+    },
+    {
+      "building": "prop_bld_rental_row",
+      "scene": "int_rental",
+      "type": "rental",
+      "seed": 1,
+      "part": "prop_int_rental",
+      "kind": "house",
+      "sign": "บ้านเช่า"
+    },
+    {
+      "building": "prop_bld_hotel",
+      "scene": "int_hotel",
+      "type": "hotel",
+      "seed": 1,
+      "part": "prop_int_hotel",
+      "counter": "prop_int_hotel_counter",
+      "kind": "civic",
+      "sign": "โรงแรม"
+    },
+    {
+      "building": "prop_bld_school",
+      "scene": "int_school",
+      "type": "school",
+      "seed": 1,
+      "part": "prop_int_school",
+      "counter": "prop_int_school_counter",
+      "kind": "civic",
+      "sign": "โรงเรียน"
+    },
+    {
+      "building": "prop_bld_university",
+      "scene": "int_university",
+      "type": "university",
+      "seed": 1,
+      "part": "prop_int_university",
+      "counter": "prop_int_university_counter",
+      "kind": "civic",
+      "sign": "มหาวิทยาลัย"
     }
   ]
 }

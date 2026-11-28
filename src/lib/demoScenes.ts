@@ -176,6 +176,32 @@ export const DEMO_INPUTS: ComposeSceneInput[] = [
     ],
   },
   {
+    id: "sea_trip",
+    name: "Out at sea · กลางทะเล",
+    width: 30,
+    layers: ["bg_sky_day", "bg_far_clouds", "bg_far_sea_horizon"],
+    tileset: "tiles_street",
+    terrain: { groundHeight: 3, pits: [{ x: 0, width: 30 }] },
+    props: [
+      { part: "prop_fishing_boat", x: 96, y: 258 },
+      { part: "prop_sea_swell", x: 0, y: 270 },
+    ],
+  },
+  {
+    id: "pier_boat",
+    name: "Pier · ท่าเรือ (boat alongside)",
+    width: 30,
+    layers: ["bg_sky_day", "bg_far_clouds", "bg_far_sea_horizon"],
+    tileset: "tiles_street",
+    terrain: { groundHeight: 3, pits: [{ x: 12, width: 18 }] },
+    props: [
+      { part: "prop_fisher_hut", x: 120, y: 258 },
+      { part: "prop_fishing_boat", x: 232, y: 262 },
+      { part: "prop_sea_swell", x: 0, y: 270 },
+      { part: "prop_fish_rack", x: 40 },
+    ],
+  },
+  {
     // ตลาดนัด: a market-day row of stalls; sellers stand behind the tables (counterTop split)
     id: "market_day",
     name: "Market day · ตลาดนัด",

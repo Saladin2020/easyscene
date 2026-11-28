@@ -73,6 +73,14 @@ WORDS = [
     ("sale", "ลดราคา", "sarabun-px-12"),
     ("fabric", "ร้านผ้า", "sarabun-px-12"),
     ("stationery", "เครื่องเขียน", "sarabun-px-12"),
+    # DSK-11: stays, schools, transit stops
+    ("hotel", "โรงแรม", "sarabun-px-12"),
+    ("rental", "บ้านเช่า", "sarabun-px-12"),
+    ("vacancy", "ห้องว่าง", "sarabun-px-12"),
+    ("school", "โรงเรียน", "sarabun-px-12"),
+    ("university", "มหาวิทยาลัย", "sarabun-px-12"),
+    ("busstop", "ป้ายรถเมล์", "sarabun-px-12"),
+    ("songthaewStop", "รถสองแถว", "sarabun-px-12"),
 ]
 
 out = [
